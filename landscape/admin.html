@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/admin.css?v=2">
+  <link rel="stylesheet" href="assets/admin.css?v=3">
   <script defer src="assets/image-config.js?v=2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
   <script defer src="assets/image-tools.js?v=1"></script>
-  <script defer src="assets/admin.js?v=3"></script>
+  <script defer src="assets/admin.js?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -46,7 +46,7 @@
             <label for="owner-password">Password</label>
             <div class="password-field">
               <input id="owner-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password">
-              <button class="password-toggle" type="button" data-toggle-password aria-pressed="false" aria-controls="owner-password">Show</button>
+              <button class="password-toggle" type="button" data-toggle-password aria-pressed="false" aria-controls="owner-password">Show password</button>
             </div>
           </div>
           <button class="primary-button sign-in-button" type="submit" data-sign-in>Sign in <span aria-hidden="true">→</span></button>
@@ -55,7 +55,11 @@
         <button class="secondary-button retry-button" type="button" data-retry-login hidden>Try again</button>
       </form>
 
-      <p class="login-help">Use your Riverstone owner password. If you need help signing in, contact the person who manages your website.</p>
+      <div class="password-recovery">
+        <button class="text-button" type="button" data-request-reset aria-describedby="reset-request-help" disabled>Forgot password?</button>
+        <p class="login-help" id="reset-request-help">A reset link will be sent to <strong>theriverstonefinishes@gmail.com</strong>. Open it to choose a new owner password.</p>
+        <p class="form-message" data-reset-request-message role="status"></p>
+      </div>
       <noscript><p class="noscript-message">JavaScript is needed to sign in and change your photos. Please turn it on in your browser, then reload this page.</p></noscript>
       <a class="back-link" href="index.html">Back to the website <span aria-hidden="true">↗</span></a>
     </section>

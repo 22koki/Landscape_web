@@ -6,8 +6,12 @@
   const fields = find('[data-login-fields]');
   const loginMessage = find('[data-login-message]');
   const retry = find('[data-retry-login]');
+  const requestReset = find('[data-request-reset]');
+  const resetMessage = find('[data-reset-request-message]');
   let client;
   let signingIn = false;
+  let requestingReset = false;
+  let resetAvailableAt = 0;
   const message = (element, text, success = false) => {
     element.textContent = text;
     element.classList.toggle('success', success);
@@ -15,8 +19,9 @@
   // Fail closed before accessing optional dependencies. The HTML fieldset starts disabled.
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!client || signingIn || !form.reportValidity()) return;
+    if (!client || signingIn || requestingReset || !form.reportValidity()) return;
     signingIn = true;
+    updateResetButton();
     const password = form.elements.password.value;
     fields.disabled = true;
     message(loginMessage, 'Signing in…');
@@ -33,6 +38,7 @@
     } finally {
       fields.disabled = false;
       signingIn = false;
+      updateResetButton();
     }
   });
   retry.addEventListener('click', () => window.location.reload());
@@ -45,7 +51,7 @@
   }
   try {
     client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'implicit' },
       global: { fetch: (url, options = {}) => {
         const controller = new AbortController();
         const abort = () => controller.abort();
@@ -63,6 +69,40 @@
     retry.hidden = false;
     return;
   }
+  function updateResetButton() {
+    if (requestReset) requestReset.disabled = !client || signingIn || requestingReset || Date.now() < resetAvailableAt;
+  }
+  requestReset?.addEventListener('click', async () => {
+    if (!client || signingIn || requestingReset || Date.now() < resetAvailableAt) return;
+    requestingReset = true;
+    fields.disabled = true;
+    updateResetButton();
+    message(resetMessage, 'Requesting your password reset email…');
+    try {
+      const redirectTo = new URL('reset-password.html', window.location.href).href;
+      const { error } = await client.auth.resetPasswordForEmail(config.ownerEmail, { redirectTo });
+      if (error) {
+        if (error.code === 'email_address_not_authorized') {
+          message(resetMessage, 'Password reset emails are not enabled for this address yet. Please contact your website administrator to finish email setup.');
+        } else if (error.status === 429 || ['over_email_send_rate_limit', 'over_request_rate_limit'].includes(error.code)) {
+          message(resetMessage, 'Too many reset requests. Check your inbox and wait a few minutes before trying again.');
+        } else {
+          message(resetMessage, 'The reset email could not be requested. Please try again shortly or contact your website administrator.');
+        }
+      } else {
+        message(resetMessage, `Reset email requested. Check ${config.ownerEmail}, including Spam, and open the latest reset link.`, true);
+        requestReset.textContent = 'Send another reset email';
+      }
+    } catch (_) {
+      message(resetMessage, 'We could not confirm whether the email was sent. Check your inbox before trying again.');
+    } finally {
+      requestingReset = false;
+      fields.disabled = false;
+      resetAvailableAt = Date.now() + 60000;
+      updateResetButton();
+      setTimeout(updateResetButton, 60000);
+    }
+  });
   const loginPanel = find('[data-login-panel]');
   const dashboard = find('[data-dashboard]');
   const globalMessage = find('[data-global-message]');
@@ -366,7 +406,10 @@
       else message(loginMessage, 'Sign in with the existing Riverstone owner password.');
     } catch (_) {
       message(loginMessage, 'Sign in to continue. If the service is unavailable, reload this page in a moment.');
-    } finally { fields.disabled = false; }
+    } finally {
+      if (!signingIn && !requestingReset) fields.disabled = false;
+      updateResetButton();
+    }
   })();
 })();
 

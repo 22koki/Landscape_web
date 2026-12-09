@@ -167,6 +167,13 @@ input:disabled { opacity: .75; }
 .form-message { min-height: 1.3rem; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .retry-button { justify-self: start; }
 .login-help { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+.password-recovery { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.password-recovery .login-help { margin-top: .1rem; padding-top: 0; border: 0; overflow-wrap: anywhere; }
+.password-recovery .login-help strong { font-weight: 600; }
+.password-recovery .form-message { margin-top: .5rem; }
+.reset-panel > .form-message { margin-top: 1rem; }
+.reset-panel > .retry-button { margin-top: .6rem; }
+.reset-panel > .back-link { margin-top: 1rem; }
 .noscript-message { margin-top: 1rem; padding: 1rem; border-radius: .65rem; background: #fff0da; color: #614b20; font-size: .875rem; }
 .back-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: .7rem; font-size: .85rem; font-weight: 600; text-decoration: none; }
 .back-link:hover { text-decoration: underline; text-underline-offset: .2rem; }
