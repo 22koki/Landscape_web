@@ -164,6 +164,17 @@ function recoveryOptions(extra = {}) {
   return { hash: RECOVERY_HASH, session: { user: OWNER }, recoveryEvent: true, ...extra };
 }
 
+test('a malformed callback requires a fresh link even when the SDK assigns status 500', async (t) => {
+  const page = boot(recoveryOptions({ initializeError: { name: 'AuthImplicitGrantRedirectError', status: 500 } }));
+  t.after(page.cleanup);
+  await page.settle();
+  assert.equal(page.fields.disabled, true);
+  assert.equal(page.retry.hidden, true);
+  assert.equal(page.location.hash, '');
+  assert.match(page.status.textContent, /request a new link/i);
+  assert.equal(page.state.updates.length, 0);
+});
+
 test('a temporary stored-session refresh failure preserves recovery for a retry', async (t) => {
   const saved = { userId: OWNER.id, expiresAt: Date.now() + 60000 };
   const page = boot({ storage: { [MARKER_KEY]: JSON.stringify(saved) }, sessionError: { name: 'AuthRetryableFetchError', status: 0 } });

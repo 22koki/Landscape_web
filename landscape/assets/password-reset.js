@@ -57,6 +57,8 @@
     return ['session_not_found', 'session_expired', 'refresh_token_not_found', 'refresh_token_already_used', 'bad_jwt', 'invalid_jwt', 'otp_expired', 'reauthentication_needed', 'user_not_found'].includes(error?.code) || error?.status === 401;
   }
   function retryableSession(error) {
+    // The SDK assigns 500 to malformed callback errors; those need a new link, not a retry.
+    if (['AuthImplicitGrantRedirectError', 'AuthPKCEGrantCodeExchangeError'].includes(error?.name)) return false;
     return error && (error.name === 'AuthRetryableFetchError' || !error.status || error.status >= 500);
   }
 
