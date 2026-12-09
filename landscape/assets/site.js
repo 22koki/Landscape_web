@@ -6,26 +6,53 @@
 
   const loadImageOverrides = async () => {
     const config = window.RIVERSTONE_IMAGE_MANAGER;
-    if (!config) return;
+    const photos = window.RiverstoneImages;
+    if (!config || !photos) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    document.documentElement.dataset.imageManagerReady = 'loading';
     try {
       const response = await fetch(`${config.supabaseUrl}/rest/v1/site_image_overrides?select=slot,image_url`, {
-        headers: { apikey: config.supabaseKey, Authorization: `Bearer ${config.supabaseKey}` }
+        headers: { apikey: config.supabaseKey },
+        cache: 'no-store',
+        signal: controller.signal
       });
       if (!response.ok) throw new Error('Image overrides unavailable');
-      const overrides = await response.json();
-      overrides.forEach(({ slot, image_url: imageUrl }) => {
-        document.querySelectorAll(`[data-image-slot="${slot}"]`).forEach((image) => {
-          image.src = imageUrl;
-          const galleryItem = image.closest('[data-gallery-item]');
-          if (galleryItem) galleryItem.dataset.full = imageUrl;
-        });
-        document.querySelectorAll(`[data-image-bg-slot="${slot}"]`).forEach((element) => {
-          element.style.setProperty('--page-image', `url("${imageUrl.replace(/"/g, '%22')}")`);
-        });
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error('Invalid photo response');
+      const knownSlots = new Set(config.slots.map((slot) => slot.key));
+      const overrides = new Map();
+      rows.forEach((row) => {
+        if (!row || !knownSlots.has(row.slot)) return;
+        const url = photos.safeImageUrl(row.image_url, config);
+        if (url) overrides.set(row.slot, url);
+      });
+      document.querySelectorAll('[data-image-slot]').forEach((image) => {
+        const imageUrl = overrides.get(image.dataset.imageSlot);
+        if (!imageUrl) return;
+        const original = image.src;
+        const galleryItem = image.closest('[data-gallery-item]');
+        const originalFull = galleryItem?.dataset.full;
+        image.addEventListener('error', () => {
+          image.src = original;
+          if (galleryItem) galleryItem.dataset.full = originalFull;
+        }, { once: true });
+        image.src = imageUrl;
+        if (galleryItem) galleryItem.dataset.full = imageUrl;
+      });
+      document.querySelectorAll('[data-image-bg-slot]').forEach((element) => {
+        const imageUrl = overrides.get(element.dataset.imageBgSlot);
+        if (!imageUrl) return;
+        const check = new Image();
+        check.onload = () => element.style.setProperty('--page-image', `url("${imageUrl.replace(/"/g, '%22')}")`);
+        check.src = imageUrl;
       });
       document.documentElement.dataset.imageManagerReady = 'true';
     } catch (error) {
+      document.documentElement.dataset.imageManagerReady = 'error';
       console.warn('Riverstone image updates could not be loaded. Original images remain in place.', error);
+    } finally {
+      clearTimeout(timeout);
     }
   };
   loadImageOverrides();
@@ -141,3 +168,4 @@
     });
   }
 })();
+
