@@ -5,43 +5,146 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#173c2b">
-  <title>Image Manager | Riverstone Landscapes</title>
+  <title>Website Photos | Riverstone Landscapes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/admin.css">
-  <script defer src="assets/image-config.js?v=1"></script>
+  <link rel="stylesheet" href="assets/admin.css?v=2">
+  <script defer src="assets/image-config.js?v=2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
-  <script defer src="assets/admin.js?v=2"></script>
+  <script defer src="assets/image-tools.js?v=1"></script>
+  <script defer src="assets/admin.js?v=3"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="manager-header">
-    <a href="index.html" aria-label="Return to Riverstone website"><img src="assets/riverstone-logo.png" alt="The Riverstones Landscapes &amp; Finishes"></a>
-    <a class="view-site" href="index.html">View website <span aria-hidden="true">↗</span></a>
+    <a class="manager-brand" href="index.html" aria-label="Return to Riverstone website">
+      <img src="assets/riverstone-logo.png" alt="The Riverstones Landscapes &amp; Finishes">
+    </a>
+    <span class="workspace-label"><span aria-hidden="true"></span>Owner workspace</span>
   </header>
-  <main>
-    <section class="login-panel" data-login-panel>
-      <p class="eyebrow">Private owner access</p>
-      <h1>Manage website images</h1>
-      <p>Replace website photographs without changing any wording, services, contact details, colours or layout.</p>
-      <form data-login-form>
-        <label>Email<input name="email" type="email" autocomplete="username" value="theriverstonefinishes@gmail.com" readonly required></label>
-        <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"></label>
-        <p class="form-message" data-login-message role="status"></p>
-        <button class="primary-button" type="submit">Sign in</button>
-        <button class="text-button" type="button" data-create-login>Set up the owner login for the first time</button>
+
+  <main id="main">
+    <section class="login-panel" data-login-panel aria-labelledby="login-title">
+      <div class="login-heading">
+        <span class="login-symbol" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><rect x="5" y="7" width="22" height="18" rx="4" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="2" stroke="currentColor" stroke-width="1.7"/><path d="m6 22 7-6 5 4 4-4 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <p class="eyebrow">Made for your latest work</p>
+        <h1 id="login-title">Update your<br>website photos.</h1>
+        <p class="login-intro">Sign in, choose a photo and give your website a fresh view of Riverstone.</p>
+      </div>
+
+      <form data-login-form method="post" action="admin.html">
+        <fieldset class="login-fields" data-login-fields disabled>
+          <legend class="sr-only">Owner sign-in</legend>
+          <div class="form-field">
+            <label for="owner-email">Owner email</label>
+            <input id="owner-email" name="email" type="email" autocomplete="username" value="theriverstonefinishes@gmail.com" readonly required>
+          </div>
+          <div class="form-field">
+            <label for="owner-password">Password</label>
+            <div class="password-field">
+              <input id="owner-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password">
+              <button class="password-toggle" type="button" data-toggle-password aria-pressed="false" aria-controls="owner-password">Show</button>
+            </div>
+          </div>
+          <button class="primary-button sign-in-button" type="submit" data-sign-in>Sign in <span aria-hidden="true">→</span></button>
+        </fieldset>
+        <p class="form-message" data-login-message role="status">Preparing secure sign-in…</p>
+        <button class="secondary-button retry-button" type="button" data-retry-login hidden>Try again</button>
       </form>
-      <p class="security-note">Only the authorized Riverstone email can change images.</p>
+
+      <p class="login-help">Use your Riverstone owner password. If you need help signing in, contact the person who manages your website.</p>
+      <noscript><p class="noscript-message">JavaScript is needed to sign in and change your photos. Please turn it on in your browser, then reload this page.</p></noscript>
+      <a class="back-link" href="index.html">Back to the website <span aria-hidden="true">↗</span></a>
     </section>
 
-    <section class="dashboard" data-dashboard hidden>
+    <section class="dashboard" data-dashboard hidden aria-labelledby="dashboard-title">
       <div class="dashboard-intro">
-        <div><p class="eyebrow">Image manager</p><h1>Website photographs</h1><p>Select a clear JPG, PNG, WebP or AVIF image. For the best result, use images at least 1600 pixels wide.</p></div>
-        <button class="text-button" type="button" data-sign-out>Sign out</button>
+        <div>
+          <p class="eyebrow">Your work, beautifully shown</p>
+          <h1 id="dashboard-title">Website photos</h1>
+          <p>Choose the photo you want to change. You can preview every update before it goes live.</p>
+        </div>
+        <div class="dashboard-actions">
+          <a class="secondary-button view-site" href="index.html" target="_blank" rel="noopener">View website <span aria-hidden="true">↗</span></a>
+          <button class="secondary-button" type="button" data-refresh-photos>Refresh photos</button>
+          <button class="text-button" type="button" data-sign-out>Sign out</button>
+        </div>
       </div>
+
+      <ol class="quick-guide" aria-label="How to change a photo">
+        <li><span class="step-number" aria-hidden="true">1</span><div><strong>Choose a photo</strong><span>Find its place on your website.</span></div></li>
+        <li><span class="step-number" aria-hidden="true">2</span><div><strong>Preview the change</strong><span>Pick a new photo from your device.</span></div></li>
+        <li><span class="step-number" aria-hidden="true">3</span><div><strong>Save to your website</strong><span>Your new photo is ready for visitors.</span></div></li>
+      </ol>
+
       <div class="global-message" data-global-message role="status"></div>
-      <div data-image-groups></div>
+      <div class="photos-toolbar">
+        <div><h2>Find a photo</h2><p>Browse by the page where it appears.</p></div>
+        <nav class="page-filters" data-page-filters aria-label="Choose a website page"></nav>
+      </div>
+      <div class="image-groups" data-image-groups></div>
     </section>
   </main>
+
+  <dialog class="photo-editor" data-photo-editor aria-labelledby="editor-title" aria-describedby="editor-description">
+    <div class="editor-heading">
+      <div><p class="eyebrow">A fresh perspective</p><h2 id="editor-title" data-editor-title>Change this photo</h2></div>
+      <button class="icon-button" type="button" data-editor-close aria-label="Close photo editor"><span aria-hidden="true">×</span></button>
+    </div>
+    <p class="editor-description" id="editor-description" data-editor-description>Choose a clear photo that shows this part of your work.</p>
+
+    <div class="photo-comparison">
+      <figure class="current-photo">
+        <img data-current-photo alt="The photo currently on your website">
+        <figcaption>On your website</figcaption>
+      </figure>
+      <figure class="new-photo">
+        <img data-new-photo alt="Preview of your new photo" hidden>
+        <figcaption data-preview-label>Choose a new photo</figcaption>
+      </figure>
+    </div>
+
+    <div class="upload-area">
+      <label for="new-photo-file">Choose a new photo</label>
+      <input id="new-photo-file" class="photo-input" data-photo-input type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-describedby="photo-file-help photo-file-detail">
+      <p class="field-help" id="photo-file-help">JPG, PNG, WebP or AVIF · up to 12 MB.</p>
+      <p class="file-detail" id="photo-file-detail" data-file-detail></p>
+    </div>
+
+    <p class="editor-message" data-editor-message role="status"></p>
+    <div class="editor-footer">
+      <p class="save-note">Your new photo is published only when you select <strong>Save photo</strong>.</p>
+      <div class="editor-actions">
+        <button class="text-button restore-button" type="button" data-restore-photo hidden>Use original photo</button>
+        <div class="editor-primary-actions">
+          <button class="secondary-button" type="button" data-cancel-photo>Cancel</button>
+          <button class="primary-button" type="button" data-save-photo disabled>Save photo</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="confirmation-dialog" data-restore-dialog aria-labelledby="restore-title" aria-describedby="restore-description">
+    <p class="eyebrow">Restore photo</p>
+    <h2 id="restore-title">Use the original photo?</h2>
+    <p id="restore-description">This replaces the photo on your live website with its original image. Visitors will see the original photo.</p>
+    <div class="confirmation-actions">
+      <button class="secondary-button" type="button" data-cancel-restore>Keep current photo</button>
+      <button class="primary-button" type="button" data-confirm-restore>Use original photo</button>
+    </div>
+  </dialog>
+
+  <dialog class="confirmation-dialog" data-discard-dialog aria-labelledby="discard-title" aria-describedby="discard-description">
+    <p class="eyebrow">Unsaved preview</p>
+    <h2 id="discard-title">Discard this preview?</h2>
+    <p id="discard-description">You have a new photo ready to save. Discarding this preview keeps the current photo on your website.</p>
+    <div class="confirmation-actions">
+      <button class="secondary-button" type="button" data-cancel-discard>Keep editing</button>
+      <button class="primary-button" type="button" data-confirm-discard>Discard preview</button>
+    </div>
+  </dialog>
 </body>
 </html>
