@@ -35,6 +35,8 @@ Open `http://localhost:8000` in a browser.
 - `landscape/admin.html` — owner photo manager
 - `landscape/assets/admin.js` — sign-in and photo editing workflow
 - `landscape/assets/image-tools.js` — image preparation and verified photo updates
+- `landscape/reset-password.html` — owner password recovery page
+- `landscape/assets/password-reset.js` — recovery-link validation and password update
 
 ## Update website photos
 
@@ -54,6 +56,27 @@ Use a JPG, PNG, WebP or AVIF file up to 12 MB. The manager prepares large images
 
 The manager uses the existing Supabase owner account, image storage and shared photo settings. Saved changes are shared with visitors; they are not a preview stored only in the owner's browser. The account must already have permission to manage the site's photos. This website update does not create an owner account or change the database's access rules.
 
+## Recover the owner password
+
+1. Open `admin.html` and choose **Forgot password?** to request a recovery link for `theriverstonefinishes@gmail.com`.
+2. Check that mailbox, including spam, and open the link in the latest password recovery email.
+3. On the recovery page, enter a new password of at least eight characters and enter it again to confirm.
+4. Save the new password, then return to the photo manager and sign in with it.
+
+If a link is invalid or expired, request a new one from the sign-in page. Opening the recovery page directly does not authorize a password change. The recovery flow uses the existing owner account and does not create a new account.
+
+### Password recovery deployment settings
+
+In Supabase **Authentication → URL Configuration**, allow this exact redirect URL:
+
+```text
+https://22koki.github.io/Landscape_web/reset-password.html
+```
+
+Keep the password recovery email template's link pointed at `{{ .ConfirmationURL }}` so Supabase verifies the recovery link before returning the owner to the website. A direct link to the reset page does not contain the required recovery session. See [redirect URL configuration](https://supabase.com/docs/guides/auth/redirect-urls) and [email templates](https://supabase.com/docs/guides/auth/auth-email-templates).
+
+Email delivery must also be configured. Supabase's default mail service sends only to pre-authorized addresses belonging to the project's organization team; production delivery to other recipients requires custom SMTP. Ensure the owner mailbox is an authorized recipient for the configured service. These website files do not configure SMTP or confirm that a recovery email has been delivered. See [Supabase email delivery requirements](https://supabase.com/docs/guides/auth/auth-smtp).
+
 ## Contact configuration
 
 The primary WhatsApp number is configured as `+254 725 429 407` in the page links and `landscape/assets/site.js`. The secondary telephone number is `+254 721 728 539`.
@@ -68,11 +91,11 @@ This is a static site. Deploy the `landscape` directory to GitHub Pages, Netlify
 
 The active pages use the original photographs in `landscape/assets/images`. Saved owner replacements are loaded from the configured image storage; the originals remain available for restoring a position. CSS `object-fit` keeps photographs within each page's layout.
 
-## Verify photo updates
+## Verify photo updates and password recovery
 
-Run the focused file validation, image sizing and save/restore safety checks with Node.js:
+Run the focused file validation, image sizing, save/restore safety and password recovery checks with Node.js:
 
 ```bash
-node --test tests/owner-images.test.cjs
+node --test tests/owner-images.test.cjs tests/password-recovery.test.cjs
 ```
 
